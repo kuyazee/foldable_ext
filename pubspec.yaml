@@ -11,6 +11,10 @@ topics:
   - responsive
   - layout
 
+screenshots:
+  - description: iPhone Duo layout preview with the debug overlay on a half-open fold.
+    path: screenshots/fold-overlay.png
+
 environment:
   sdk: ^3.5.0
   flutter: ">=3.24.0"
