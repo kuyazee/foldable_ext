@@ -1,69 +1,62 @@
 name: Publish
 
-# pub.dev accepts automated publishing only from a tag push. Creating a GitHub
-# release with a new tag pushes that tag, so a release starts this workflow.
 on:
   push:
     tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+*'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
 
 permissions:
   contents: read
 
 jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
   publish:
-    name: Publish to pub.dev
+    needs: verify
     runs-on: ubuntu-latest
     environment: pub.dev
     permissions:
       contents: read
-      # pub.dev authenticates the upload with the GitHub OIDC token.
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # Requests the OIDC token and registers it with pub. The Flutter SDK
-      # installed next reads the same pub credentials.
+      - name: Check the tag and registry
+        id: registry
+        run: |
+          version="$(sed -n 's/^version: *//p' pubspec.yaml)"
+          [[ "$GITHUB_REF_NAME" == "v$version" ]] || { echo "Tag must match v$version"; exit 1; }
+          url=https://pub.dev/api/packages/foldable_ext
+          code="$(curl -sSL --retry 3 -o "$RUNNER_TEMP/package.json" -w '%{http_code}' "$url")"
+          case "$code" in
+            200) ;;
+            404) echo "The first release needs a manual publish and pub.dev setup."; exit 1 ;;
+            *) echo "pub.dev returned HTTP $code"; exit 1 ;;
+          esac
+          published="$(jq -ers --arg v "$version" '
+            if length == 1 and (.[0].name == "foldable_ext") and
+               (.[0].versions | type == "array" and length > 0 and
+                all(.[]; (.version | type) == "string"))
+            then (any(.[0].versions[]; .version == $v) | tostring)
+            else error("unexpected pub.dev package record") end
+          ' "$RUNNER_TEMP/package.json")"
+          echo "published=$published" >> "$GITHUB_OUTPUT"
+
       - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        if: steps.registry.outputs.published == 'false'
 
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        if: steps.registry.outputs.published == 'false'
         with:
           channel: stable
           cache: true
 
-      - name: Check the tag matches pubspec.yaml
+      - name: Publish the checked version
+        if: steps.registry.outputs.published == 'false'
         run: |
-          version="$(sed -n 's/^version: *//p' pubspec.yaml)"
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "Tag $GITHUB_REF_NAME does not match pubspec.yaml version $version"
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_ENV"
-
-      # A version that is already on pub.dev cannot be uploaded again, so a
-      # tag for one ends the job here instead of failing at the upload.
-      - name: Skip a version that is already published
-        run: |
-          if curl -fsS https://pub.dev/api/packages/foldable_ext \
-              | grep -q "\"version\":\"$version\""; then
-            echo "foldable_ext $version is already on pub.dev"
-            echo "skip=true" >> "$GITHUB_ENV"
-          fi
-
-      - name: Get packages
-        if: env.skip != 'true'
-        run: flutter pub get
-
-      - name: Analyze
-        if: env.skip != 'true'
-        run: flutter analyze --no-fatal-infos
-
-      - name: Test
-        if: env.skip != 'true'
-        run: flutter test
-
-      - name: Publish
-        if: env.skip != 'true'
-        run: flutter pub publish --force
+          flutter pub get
+          flutter pub publish --dry-run
+          flutter pub publish --force

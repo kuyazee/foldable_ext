@@ -1,26 +1,19 @@
 # foldable_ext
 
-Test iPhone Duo layouts on an Android foldable.
+Test Flutter layouts on a Galaxy Z Fold or Android foldable emulator.
 
 [![pub package](https://img.shields.io/pub/v/foldable_ext.svg)](https://pub.dev/packages/foldable_ext)
 [![CI](https://github.com/kuyazee/foldable_ext/actions/workflows/ci.yml/badge.svg)](https://github.com/kuyazee/foldable_ext/actions/workflows/ci.yml)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 
-The [`foldable`](https://pub.dev/packages/foldable) package gives Flutter the iPhone Duo's fold,
-but only on iOS. This package adds Android support for the same API, so a Galaxy Z Fold or a
-foldable emulator reports its fold the way an iPhone Duo would.
-
-Here's [a quick demo on Threads](https://www.threads.com/share/BAbmPtq9Ul).
-
-In debug builds it also:
+Use the same [`foldable`](https://pub.dev/packages/foldable) API on Android and iOS.
+On Android, debug builds preview the iPhone Duo's window and show where the fold lands:
 
 - draws your app at iPhone Duo size, with the Duo's safe area and fold
 - reports the fold as a 40 px division, the width `foldable` measured on the Duo simulator
-- paints the division red and the keep-clear margins amber, so you can see what's in the way
+- paints the fold red and the margins amber so you can spot controls that need to move
 
-This won't make your app Duo-ready by itself. It shows you how the app looks at Duo size and
-where the fold lands. You'll still need to tweak a few layouts here and there before it really
-looks at home on an iPhone Duo.
+[Watch the demo](https://www.threads.com/share/BAbmPtq9Ul).
 
 ## Install
 
@@ -111,22 +104,6 @@ Under the scope, `MediaQuery` and the `FoldDivision` helpers use the emulated wi
 coordinates. `RenderBox.localToGlobal` and pointer positions still use the real screen. When you
 compare a widget against `keepClearRectOf`, get its bounds from
 `FoldDivision.windowRectOf(context)`.
-
-## Sizes outside the scope
-
-`MediaQuery.of` under the scope already gives the emulated window. Code above the scope, or code
-that reads the view, still sees the real screen. Swap the call and it gets the emulated window:
-
-| Instead of | Use |
-|---|---|
-| `MediaQuery.of(context)` | `EmulatedMediaQuery.of(context)` |
-| `MediaQuery.sizeOf(context)`, `paddingOf` and the rest | `EmulatedMediaQuery.sizeOf(context)`, `paddingOf` and the rest |
-| `MediaQueryData.fromView(View.of(context))` | `EmulatedMediaQuery.windowOf(context)` |
-| `MediaQueryData.fromView(view)` | `EmulatedMediaQuery.fromView(view)` |
-
-`windowOf` skips local `MediaQuery` changes, like the one a `Scaffold` body gets, so use it when
-you need the window edge. With no device emulated, every call answers the same as the one it
-replaces.
 
 ## Platforms
 

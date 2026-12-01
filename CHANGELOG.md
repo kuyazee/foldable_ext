@@ -1,8 +1,10 @@
-## Unreleased
+## 0.3.0
 
 - `EmulatedMediaQuery`: `MediaQuery` lookups that give the emulated window above the scope and
   in code that reads the view. `windowOf` and `fromView` stand in for
   `MediaQueryData.fromView`.
+
+- Add a screenshot of the fold and keep-clear overlay.
 
 ## 0.2.1
 

@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -34,6 +35,9 @@ jobs:
             channel: stable
           - flutter: 3.38.x
             version: 3.38.x
+            channel: stable
+          - flutter: 3.47.9
+            version: 3.47.9
             channel: stable
           # An empty version means the newest release on the channel.
           - flutter: stable
@@ -83,6 +87,8 @@ jobs:
             version: 3.24.x
           - flutter: 3.38.x
             version: 3.38.x
+          - flutter: 3.47.9
+            version: 3.47.9
           - flutter: stable
             version: ''
     steps:
@@ -115,7 +121,7 @@ jobs:
           flutter build apk --debug
 
       - name: Build the example and run the Kotlin unit tests
-        if: matrix.flutter == 'stable'
+        if: matrix.flutter == 'stable' || matrix.flutter == '3.47.9'
         run: |
           flutter build apk --debug
           cd android
