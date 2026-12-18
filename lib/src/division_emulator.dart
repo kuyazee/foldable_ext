@@ -263,14 +263,15 @@ HingeStatus _posture(
   // No reading says nothing about the hinge. `closed` needs an angle.
   if (folds.isEmpty) return HingeStatus.unknown;
   if (always) return HingeStatus.partiallyOpen;
-  switch (folds.first.state) {
-    case DisplayFeatureState.postureHalfOpened:
-      return HingeStatus.partiallyOpen;
-    case DisplayFeatureState.postureFlat:
-      return HingeStatus.fullyOpen;
-    case DisplayFeatureState.unknown:
-      return HingeStatus.unknown;
+  // Not a switch: the web `dart:ui` has a fourth state, `postureFlipped`,
+  // that the native one lacks, so no switch is exhaustive on both. Any state
+  // other than these two says nothing about the hinge.
+  final DisplayFeatureState state = folds.first.state;
+  if (state == DisplayFeatureState.postureHalfOpened) {
+    return HingeStatus.partiallyOpen;
   }
+  if (state == DisplayFeatureState.postureFlat) return HingeStatus.fullyOpen;
+  return HingeStatus.unknown;
 }
 
 /// Whether [fold] runs top to bottom in a window of [viewSize].
