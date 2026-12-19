@@ -1,3 +1,8 @@
+## 0.3.1
+
+- Fix: apps that depend on the package build for the web again. The web `dart:ui` has a
+  fourth fold state, `postureFlipped`, which reads as `HingeStatus.unknown`.
+
 ## 0.3.0
 
 - `EmulatedMediaQuery`: `MediaQuery` lookups that give the emulated window above the scope and
