@@ -1,6 +1,6 @@
 name: foldable_ext
 description: "Test Flutter layouts on Android foldables, including the Galaxy Z Fold. Preview iPhone Duo window size, safe areas, and the fold in debug builds."
-version: 0.3.0
+version: 0.3.1
 repository: https://github.com/kuyazee/foldable_ext
 issue_tracker: https://github.com/kuyazee/foldable_ext/issues
 
