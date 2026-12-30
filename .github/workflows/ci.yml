@@ -76,6 +76,13 @@ jobs:
         run: flutter test
         working-directory: example
 
+      - name: Build the example for web
+        if: matrix.flutter == 'stable'
+        working-directory: example
+        run: |
+          flutter create --platforms=web --no-pub .
+          flutter build web --release --no-pub
+
   android:
     name: Android build (Flutter ${{ matrix.flutter }})
     runs-on: ubuntu-latest
